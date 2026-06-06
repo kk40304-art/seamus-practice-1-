@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>welcome seamus</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    linear-gradient(rgba(0,35,70,.22),rgba(0,35,70,.35)),
+    url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=80") center/cover fixed;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:18px;
+  color:#123047;
+}
+.card{
+  width:min(980px,96vw);
+  min-height:600px;
+  background:rgba(255,255,255,.92);
+  border-radius:28px;
+  box-shadow:0 20px 70px rgba(0,0,0,.28);
+  padding:28px;
+  backdrop-filter:blur(5px);
+}
+.center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:22px;min-height:540px}
+.hidden{display:none!important}
+h1{font-size:62px;margin:0;text-transform:lowercase}
+h2{font-size:28px;margin:0}
+button{
+  border:0;
+  border-radius:16px;
+  padding:14px 22px;
+  background:#fff;
+  color:#123047;
+  font-size:18px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 5px 16px rgba(0,0,0,.14);
+}
+button:hover{transform:translateY(-1px)}
+.primary{background:#1677d2;color:white}
+.menu{display:grid;gap:16px;width:min(360px,90vw)}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.pill{background:white;border-radius:999px;padding:10px 16px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.question{
+  background:white;
+  border:4px solid transparent;
+  border-radius:24px;
+  padding:26px;
+  margin:15px 0;
+  text-align:center;
+}
+.question.good,.answer-box.good{border-color:#20b26b!important;background:#effff6}
+.question.bad,.answer-box.bad{border-color:#e5483f!important;background:#fff1ef}
+.big-hanzi{font-size:58px;font-weight:900}
+.big-pinyin{font-size:25px;color:#5f7382;margin-top:8px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.option{min-height:64px;border:3px solid transparent}
+.option.good{border-color:#20b26b;background:#effff6}
+.option.bad{border-color:#e5483f;background:#fff1ef}
+.feedback{min-height:42px;text-align:center;font-size:20px;font-weight:900;margin:12px 0;color:#123047}
+.answer-title{font-weight:900;margin-top:12px;margin-bottom:8px}
+.answer-box{
+  min-height:102px;
+  border:4px dashed #7e9caf;
+  background:rgba(255,255,255,.72);
+  border-radius:22px;
+  padding:14px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+}
+.bank{
+  margin-top:16px;
+  min-height:130px;
+  border-radius:22px;
+  background:rgba(255,255,255,.55);
+  padding:14px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+}
+.tile{
+  background:white;
+  border:2px solid #d2e1ec;
+  border-radius:15px;
+  min-width:64px;
+  padding:9px 13px;
+  text-align:center;
+  font-weight:900;
+  cursor:pointer;
+  user-select:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.1);
+}
+.tile:hover{transform:translateY(-1px)}
+.char{font-size:22px;line-height:1.05}
+.pin{font-size:12px;color:#637887;line-height:1.05;margin-top:3px}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.correct-answer{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin-top:8px;
+}
+.final{font-size:78px;font-weight:900}
+@media(max-width:680px){
+  h1{font-size:42px}
+  .options{grid-template-columns:1fr}
+  .big-hanzi{font-size:44px}
+  .card{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="card">
+
+<section id="cover" class="center">
+  <h1>welcome seamus</h1>
+  <button class="primary" onclick="showMenu()">Next</button>
+</section>
+
+<section id="menu" class="center hidden">
+  <div class="menu">
+    <button class="primary" onclick="startGame('all')">Practice All</button>
+    <button onclick="startGame('vocab')">Vocabulary Only</button>
+    <button onclick="startGame('grammar')">Grammar Only</button>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="top">
+    <div class="pill" id="modeLabel">Vocabulary</div>
+    <div class="pill">Question <span id="now">1</span>/<span id="total">1</span></div>
+    <div class="pill">Score: <span id="score">100</span>/100</div>
+  </div>
+
+  <div id="vocabPanel">
+    <div id="vocabQuestion" class="question">
+      <div id="vHanzi" class="big-hanzi"></div>
+      <div id="vPinyin" class="big-pinyin"></div>
+    </div>
+    <div id="vOptions" class="options"></div>
+  </div>
+
+  <div id="grammarPanel" class="hidden">
+    <div id="grammarQuestion" class="question">
+      <h2 id="gEnglish"></h2>
+    </div>
+    <div class="answer-title">Your answer</div>
+    <div id="answerBox" class="answer-box" ondragover="event.preventDefault()" ondrop="dropToAnswer(event)"></div>
+    <div class="answer-title">Word bank</div>
+    <div id="wordBank" class="bank" ondragover="event.preventDefault()" ondrop="dropToBank(event)"></div>
+    <div class="controls">
+      <button onclick="clearAnswer()">Clear</button>
+      <button class="primary" onclick="checkGrammar()">Check</button>
+    </div>
+  </div>
+
+  <div id="feedback" class="feedback"></div>
+  <div class="controls">
+    <button id="nextBtn" class="primary hidden" onclick="nextQuestion()">Next</button>
+  </div>
+</section>
+
+<section id="end" class="center hidden">
+  <h2>Finished!</h2>
+  <div class="final"><span id="finalScore">100</span>/100</div>
+  <button class="primary" onclick="location.reload()">Restart</button>
+</section>
+
+</div>
+
+<script>
+const VOCAB = [{"hanzi": "她", "pinyin": "tā", "en": "she"}, {"hanzi": "谁", "pinyin": "shéi", "en": "who"}, {"hanzi": "的", "pinyin": "de", "en": "possessive particle / 's"}, {"hanzi": "中文", "pinyin": "Zhōngwén", "en": "Chinese language"}, {"hanzi": "哪", "pinyin": "nǎ", "en": "which"}, {"hanzi": "国", "pinyin": "guó", "en": "country"}, {"hanzi": "呢", "pinyin": "ne", "en": "question particle"}, {"hanzi": "他", "pinyin": "tā", "en": "he"}, {"hanzi": "同学", "pinyin": "tóngxué", "en": "classmate"}, {"hanzi": "朋友", "pinyin": "péngyou", "en": "friend"}, {"hanzi": "爱尔兰", "pinyin": "Ài'ěrlán", "en": "Ireland"}, {"hanzi": "土耳其", "pinyin": "Tǔ'ěrqí", "en": "Turkey"}, {"hanzi": "很", "pinyin": "hěn", "en": "very"}, {"hanzi": "非常", "pinyin": "fēicháng", "en": "very / extremely"}, {"hanzi": "是", "pinyin": "shì", "en": "to be"}, {"hanzi": "帅", "pinyin": "shuài", "en": "handsome"}, {"hanzi": "人", "pinyin": "rén", "en": "person"}, {"hanzi": "国 + 人", "pinyin": "guó + rén", "en": "people from that country"}, {"hanzi": "文", "pinyin": "wén", "en": "language / writing"}, {"hanzi": "国名 + 文", "pinyin": "guómíng + wén", "en": "language from that country"}, {"hanzi": "鸟", "pinyin": "niǎo", "en": "bird"}, {"hanzi": "越南", "pinyin": "Yuènán", "en": "Vietnam"}, {"hanzi": "笨蛋", "pinyin": "bèndàn", "en": "stupid / fool"}, {"hanzi": "英国", "pinyin": "Yīngguó", "en": "United Kingdom"}, {"hanzi": "猪", "pinyin": "zhū", "en": "pig"}, {"hanzi": "来", "pinyin": "lái", "en": "to come"}, {"hanzi": "有", "pinyin": "yǒu", "en": "to have"}, {"hanzi": "口", "pinyin": "kǒu", "en": "classifier for family members"}, {"hanzi": "女儿", "pinyin": "nǚ'ér", "en": "daughter"}, {"hanzi": "儿子", "pinyin": "érzi", "en": "son"}, {"hanzi": "几", "pinyin": "jǐ", "en": "how many"}, {"hanzi": "岁", "pinyin": "suì", "en": "years old"}, {"hanzi": "了", "pinyin": "le", "en": "particle indicating change"}, {"hanzi": "今年", "pinyin": "jīnnián", "en": "this year"}, {"hanzi": "多", "pinyin": "duō", "en": "many / much"}, {"hanzi": "大", "pinyin": "dà", "en": "big / old for age"}, {"hanzi": "叫", "pinyin": "jiào", "en": "to call / to be called / to yell"}, {"hanzi": "学生", "pinyin": "xuésheng", "en": "student"}, {"hanzi": "学", "pinyin": "xué", "en": "to learn"}, {"hanzi": "学校", "pinyin": "xuéxiào", "en": "school"}];
+const GRAMMAR = [{"en": "I am also Canadian.", "answer": ["我", "也", "是", "加拿大人"]}, {"en": "I am also Irish.", "answer": ["我", "也", "是", "爱尔兰人"]}, {"en": "I am also Turkish.", "answer": ["我", "也", "是", "土耳其人"]}, {"en": "He is also British.", "answer": ["他", "也", "是", "英国人"]}, {"en": "She is also Vietnamese.", "answer": ["她", "也", "是", "越南人"]}, {"en": "My friend is also a student.", "answer": ["我的", "朋友", "也", "是", "学生"]}, {"en": "My classmate is also Turkish.", "answer": ["我的", "同学", "也", "是", "土耳其人"]}, {"en": "My daughter is also a student.", "answer": ["我的", "女儿", "也", "是", "学生"]}, {"en": "My son is also very handsome.", "answer": ["我的", "儿子", "也", "很", "帅"]}, {"en": "She is also very beautiful.", "answer": ["她", "也", "很", "漂亮"]}, {"en": "He is also very tall.", "answer": ["他", "也", "很", "高"]}, {"en": "My dog is called Stephen.", "answer": ["我的", "狗", "叫", "Stephen"]}, {"en": "My bird is called Lily.", "answer": ["我的", "鸟", "叫", "Lily"]}, {"en": "My cat is called Mimi.", "answer": ["我的", "猫", "叫", "Mimi"]}, {"en": "My son is called Tom.", "answer": ["我的", "儿子", "叫", "Tom"]}, {"en": "My daughter is called Anna.", "answer": ["我的", "女儿", "叫", "Anna"]}, {"en": "My teacher is called Wang.", "answer": ["我的", "老师", "叫", "王老师"]}, {"en": "My friend is called David.", "answer": ["我的", "朋友", "叫", "David"]}, {"en": "My classmate is called Seamus.", "answer": ["我的", "同学", "叫", "Seamus"]}, {"en": "My pig is called Peter.", "answer": ["我的", "猪", "叫", "Peter"]}, {"en": "My school is called Happy School.", "answer": ["我的", "学校", "叫", "Happy School"]}, {"en": "My mother is a teacher.", "answer": ["我的", "妈妈", "是", "老师"]}, {"en": "My father is a teacher.", "answer": ["我的", "爸爸", "是", "老师"]}, {"en": "My friend is a student.", "answer": ["我的", "朋友", "是", "学生"]}, {"en": "My classmate is British.", "answer": ["我的", "同学", "是", "英国人"]}, {"en": "My teacher is Chinese.", "answer": ["我的", "老师", "是", "中国人"]}, {"en": "My daughter is twenty years old this year.", "answer": ["我的", "女儿", "今年", "二十", "岁"]}, {"en": "My son is eighteen years old this year.", "answer": ["我的", "儿子", "今年", "十八", "岁"]}, {"en": "My classmate is sixteen years old this year.", "answer": ["我的", "同学", "今年", "十六", "岁"]}, {"en": "She is my Chinese teacher.", "answer": ["她", "是", "我的", "中文", "老师"]}, {"en": "He is my classmate.", "answer": ["他", "是", "我的", "同学"]}, {"en": "She is my friend.", "answer": ["她", "是", "我的", "朋友"]}, {"en": "Who is also a student?", "answer": ["谁", "也", "是", "学生"]}, {"en": "Who is your teacher?", "answer": ["谁", "是", "你的", "老师"]}, {"en": "Which country are you from?", "answer": ["你", "是", "哪", "国", "人"]}, {"en": "I learn Chinese.", "answer": ["我", "学", "中文"]}, {"en": "She also learns Chinese.", "answer": ["她", "也", "学", "中文"]}, {"en": "He also learns English.", "answer": ["他", "也", "学", "英文"]}, {"en": "My friend also learns Turkish.", "answer": ["我的", "朋友", "也", "学", "土耳其文"]}, {"en": "My teacher also learns Chinese.", "answer": ["我的", "老师", "也", "学", "中文"]}, {"en": "My school is very big.", "answer": ["我的", "学校", "很", "大"]}, {"en": "My friend is very handsome.", "answer": ["我的", "朋友", "很", "帅"]}, {"en": "My classmate is very stupid.", "answer": ["我的", "同学", "很", "笨"]}, {"en": "My pig is very big.", "answer": ["我的", "猪", "很", "大"]}, {"en": "My bird is very small.", "answer": ["我的", "鸟", "很", "小"]}, {"en": "I am a student.", "answer": ["我", "是", "学生"]}, {"en": "She is a teacher.", "answer": ["她", "是", "老师"]}, {"en": "He is Turkish.", "answer": ["他", "是", "土耳其人"]}, {"en": "I am not British.", "answer": ["我", "不", "是", "英国人"]}, {"en": "She is not my teacher.", "answer": ["她", "不", "是", "我的", "老师"]}, {"en": "My daughter is not a student.", "answer": ["我的", "女儿", "不", "是", "学生"]}, {"en": "My son is also not a teacher.", "answer": ["我的", "儿子", "也", "不", "是", "老师"]}];
+const PINYIN = {"我": "wǒ", "你": "nǐ", "他": "tā", "她": "tā", "也": "yě", "是": "shì", "的": "de", "叫": "jiào", "很": "hěn", "非常": "fēicháng", "不": "bù", "有": "yǒu", "学": "xué", "老师": "lǎoshī", "学生": "xuésheng", "朋友": "péngyou", "同学": "tóngxué", "中文": "Zhōngwén", "英文": "Yīngwén", "土耳其文": "Tǔ'ěrqíwén", "人": "rén", "国": "guó", "中国人": "Zhōngguórén", "加拿大人": "Jiānádàrén", "爱尔兰人": "Ài'ěrlánrén", "土耳其人": "Tǔ'ěrqírén", "英国人": "Yīngguórén", "越南人": "Yuènánrén", "妈妈": "māma", "爸爸": "bàba", "女儿": "nǚ'ér", "儿子": "érzi", "学校": "xuéxiào", "鸟": "niǎo", "猪": "zhū", "狗": "gǒu", "猫": "māo", "今年": "jīnnián", "二十": "èrshí", "十八": "shíbā", "十六": "shíliù", "几": "jǐ", "岁": "suì", "大": "dà", "小": "xiǎo", "帅": "shuài", "漂亮": "piàoliang", "高": "gāo", "笨": "bèn", "谁": "shéi", "哪": "nǎ", "什么": "shénme", "名字": "míngzi", "王老师": "Wáng lǎoshī"};
+
+let questions = [];
+let currentIndex = 0;
+let correctCount = 0;
+let answered = false;
+let currentQuestion = null;
+let draggedId = null;
+
+function el(id){return document.getElementById(id)}
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function showOnly(id){
+  ["cover","menu","game","end"].forEach(x=>el(x).classList.add("hidden"));
+  el(id).classList.remove("hidden");
+}
+function showMenu(){showOnly("menu")}
+
+function pinyinOf(word){
+  if(word === "我的") return "wǒ de";
+  if(word === "你的") return "nǐ de";
+  return PINYIN[word] || "";
+}
+function isEnglishToken(word){return /^[A-Za-z]/.test(word)}
+function wordHTML(word){
+  if(isEnglishToken(word)) return `<div class="char">${word}</div>`;
+  return `<div class="char">${word}</div><div class="pin">${pinyinOf(word)}</div>`;
+}
+function answerHTML(words){
+  return `<div class="correct-answer">${words.map(w=>`<div class="tile">${wordHTML(w)}</div>`).join("")}</div>`;
+}
+function updateScore(){
+  const score = questions.length ? Math.round((correctCount / questions.length) * 100) : 100;
+  el("score").textContent = score;
+  el("finalScore").textContent = score;
+}
+
+function startGame(mode){
+  const vocabQs = shuffle(VOCAB).map(x=>({type:"vocab",data:x}));
+  const grammarQs = shuffle(GRAMMAR).map(x=>({type:"grammar",data:x}));
+  if(mode === "vocab") questions = vocabQs;
+  else if(mode === "grammar") questions = grammarQs;
+  else questions = shuffle([...vocabQs,...grammarQs]);
+  currentIndex = 0;
+  correctCount = 0;
+  el("total").textContent = questions.length;
+  showOnly("game");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  currentQuestion = questions[currentIndex];
+  el("now").textContent = currentIndex + 1;
+  el("feedback").innerHTML = "";
+  el("nextBtn").classList.add("hidden");
+  el("vocabQuestion").className = "question";
+  el("grammarQuestion").className = "question";
+  el("answerBox").className = "answer-box";
+  updateScore();
+
+  if(currentQuestion.type === "vocab") renderVocab(currentQuestion.data);
+  else renderGrammar(currentQuestion.data);
+}
+
+function renderVocab(q){
+  el("modeLabel").textContent = "Vocabulary";
+  el("vocabPanel").classList.remove("hidden");
+  el("grammarPanel").classList.add("hidden");
+  el("vHanzi").textContent = q.hanzi;
+  el("vPinyin").textContent = q.pinyin;
+
+  const wrongs = shuffle(VOCAB.filter(v=>v.en !== q.en)).slice(0,3).map(v=>v.en);
+  const choices = shuffle([q.en,...wrongs]);
+  el("vOptions").innerHTML = "";
+  choices.forEach(choice=>{
+    const b = document.createElement("button");
+    b.className = "option";
+    b.textContent = choice;
+    b.onclick = ()=>checkVocab(b, choice, q.en);
+    el("vOptions").appendChild(b);
+  });
+}
+
+function checkVocab(button, choice, answer){
+  if(answered) return;
+  answered = true;
+  if(choice === answer){
+    correctCount++;
+    button.classList.add("good");
+    el("vocabQuestion").classList.add("good");
+    el("feedback").textContent = "Correct!";
+  }else{
+    button.classList.add("bad");
+    el("vocabQuestion").classList.add("bad");
+    [...document.querySelectorAll(".option")].forEach(b=>{
+      if(b.textContent === answer) b.classList.add("good");
+    });
+    el("feedback").textContent = "Correct answer: " + answer;
+  }
+  updateScore();
+  el("nextBtn").classList.remove("hidden");
+}
+
+function renderGrammar(q){
+  el("modeLabel").textContent = "Grammar";
+  el("vocabPanel").classList.add("hidden");
+  el("grammarPanel").classList.remove("hidden");
+  el("gEnglish").textContent = q.en;
+  el("answerBox").innerHTML = "";
+  el("wordBank").innerHTML = "";
+
+  const baseDistractors = ["我","你","他","她","也","是","的","叫","很","不","老师","学生","朋友","中文","英文","人","国","学校","妈妈","爸爸"];
+  const distractors = shuffle(baseDistractors.filter(w=>!q.answer.includes(w))).slice(0,4);
+  const tiles = shuffle([...q.answer, ...distractors]).map((word, i)=>({word, id:"tile_" + Date.now() + "_" + i}));
+  tiles.forEach(t=>createTile(t.word,t.id,el("wordBank")));
+}
+
+function createTile(word,id,parent){
+  const tile = document.createElement("div");
+  tile.className = "tile";
+  tile.id = id;
+  tile.dataset.word = word;
+  tile.draggable = true;
+  tile.innerHTML = wordHTML(word);
+  tile.onclick = ()=>moveTile(tile);
+  tile.ondragstart = (e)=>{draggedId = tile.id; e.dataTransfer.setData("text/plain", tile.id);}
+  parent.appendChild(tile);
+}
+
+function moveTile(tile){
+  if(answered) return;
+  if(tile.parentElement.id === "wordBank") el("answerBox").appendChild(tile);
+  else el("wordBank").appendChild(tile);
+}
+
+function dropToAnswer(e){
+  e.preventDefault();
+  if(answered) return;
+  const id = e.dataTransfer.getData("text/plain") || draggedId;
+  const tile = document.getElementById(id);
+  if(tile) el("answerBox").appendChild(tile);
+}
+function dropToBank(e){
+  e.preventDefault();
+  if(answered) return;
+  const id = e.dataTransfer.getData("text/plain") || draggedId;
+  const tile = document.getElementById(id);
+  if(tile) el("wordBank").appendChild(tile);
+}
+
+function clearAnswer(){
+  if(answered) return;
+  [...el("answerBox").children].forEach(tile=>el("wordBank").appendChild(tile));
+}
+
+function checkGrammar(){
+  if(answered) return;
+  answered = true;
+  const user = [...el("answerBox").children].map(t=>t.dataset.word);
+  const answer = currentQuestion.data.answer;
+  const ok = user.length === answer.length && user.every((w,i)=>w===answer[i]);
+
+  if(ok){
+    correctCount++;
+    el("grammarQuestion").classList.add("good");
+    el("answerBox").classList.add("good");
+    el("feedback").textContent = "Correct!";
+  }else{
+    el("grammarQuestion").classList.add("bad");
+    el("answerBox").classList.add("bad");
+    el("feedback").innerHTML = "Correct answer:" + answerHTML(answer);
+  }
+  updateScore();
+  el("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+  currentIndex++;
+  if(currentIndex >= questions.length){
+    updateScore();
+    showOnly("end");
+  }else{
+    renderQuestion();
+  }
+}
+</script>
+</body>
+</html>
